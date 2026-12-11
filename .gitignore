@@ -3,6 +3,7 @@ dist/
 .dev/
 node_modules/
 /config.json
+/config/
 /.vscode
 /diagnostics
 note
@@ -10,12 +11,13 @@ note
 .playwright-chromium-installed
 .stfolder/
 .env
+.env.*
+*.bak
+*.log
 
 # portable bundle artifacts (never commit these)
 node/
 browsers/
+release/
 *.zip
 *.7z
-release/
-config.json.bak
-update-state.json

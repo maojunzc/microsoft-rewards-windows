@@ -7,7 +7,7 @@ if not exist "%NODE%" set "NODE=node.exe"
 set "PLAYWRIGHT_BROWSERS_PATH=%~dp0browsers"
 
 echo ============================================================
-echo  Microsoft Rewards Script - Windows launcher
+echo  Microsoft Rewards Script v5 - Windows launcher
 echo  folder: %~dp0
 echo ============================================================
 echo.
@@ -47,9 +47,9 @@ if errorlevel 1 (
 if not exist "%~dp0node_modules\patchright\package.json" (
     echo [setup] installing npm dependencies, first run only, please wait ...
     if exist "%~dp0node\npm.cmd" (
-        call "%~dp0node\npm.cmd" install --no-audit --no-fund
+        call "%~dp0node\npm.cmd" ci --no-audit --no-fund
     ) else (
-        call npm install --no-audit --no-fund
+        call npm ci --no-audit --no-fund
     )
     if errorlevel 1 (
         echo [error] npm install failed - check network or proxy settings
@@ -84,14 +84,16 @@ if not exist "%~dp0dist\index.js" (
     "%NODE%" "%~dp0scripts\main\copyAssets.js"
 )
 
+if exist "%~dp0dist\config\ConfigSync.js" (
+    "%NODE%" "%~dp0dist\config\ConfigSync.js" sync --patch >nul 2>&1
+)
+
 echo [run] starting Microsoft Rewards Script ...
 echo.
 "%NODE%" "%~dp0dist\index.js" %*
 set "RC=%ERRORLEVEL%"
 echo.
 echo [done] exit code %RC%
-echo [tip] edit config.json to change behaviour, then just run this launcher again (no rebuild needed).
-echo [tip] run the update launcher to sync the latest version from GitHub.
-echo [tip] your .env / config.json / sessions are never touched by an update.
+echo [tip] edit .env / config.json to change behaviour, then run this launcher again (no rebuild needed).
 pause
 exit /b %RC%
