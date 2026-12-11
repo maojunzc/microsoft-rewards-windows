@@ -91,5 +91,7 @@ set "RC=%ERRORLEVEL%"
 echo.
 echo [done] exit code %RC%
 echo [tip] edit config.json to change behaviour, then just run this launcher again (no rebuild needed).
+echo [tip] run the update launcher to sync the latest version from GitHub.
+echo [tip] your .env / config.json / sessions are never touched by an update.
 pause
 exit /b %RC%

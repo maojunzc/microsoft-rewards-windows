@@ -14,6 +14,7 @@
 - [方式二：源码运行](#方式二源码运行)
 - [首次使用：填写账号](#首次使用填写账号)
 - [常用配置](#常用配置)
+- [更新到最新版本](#更新到最新版本)
 - [常见问题](#常见问题)
 - [目录结构](#目录结构)
 - [维护与升级](#维护与升级)
@@ -39,6 +40,7 @@
 | 内容 | 说明 |
 | --- | --- |
 | `一键启动.bat` | 双击即跑。自动检查 Node、配置、依赖、浏览器、编译产物，缺什么补什么 |
+| `更新.bat` | 一键同步上游/本仓库最新代码并自动重新编译，只下 1–2 MB 源码，不动账号与会话 |
 | Release 离线包 | 内置 Node 运行时 + 已编译产物 + patched Chromium，解压填账号即可运行，**不需要安装任何东西** |
 | 中文 README | 使用步骤、配置说明、常见问题 |
 | `README.upstream.md` | 上游英文原版文档（完整配置项表格在那边） |
@@ -59,6 +61,8 @@
 ```
 Microsoft-Rewards-Script-Portable\
 ├── 一键启动.bat          ← 双击这个
+├── 更新.bat              ← 同步最新代码并重新编译
+├── update.ps1            ← 更新器实际逻辑
 ├── .env                  ← 你要填的账号信息
 ├── config.json           ← 行为配置（默认值已可用）
 ├── node\                 ← 便携 Node 运行时，不依赖系统环境
@@ -136,6 +140,41 @@ TOTP 密钥获取方式：微软账号安全设置 →「管理登录方式」�
 
 ---
 
+## 更新到最新版本
+
+**离线包 / ZIP 解压用户（推荐）**：双击 `更新.bat`。
+
+更新器会：
+
+1. 查询本仓库最新的 Release 标签（无 Release 时回退到 `main` 最新提交）；
+2. 与本地 `update-state.json` 记录的版本比对，相同则直接退出，不重复下载；
+3. 只下载 **1–2 MB 的源码包**，覆盖 `src\`、`scripts\`、`package.json` 等代码文件；
+4. 自动补装新增依赖（`npm install`）、清空并重新编译 `dist\`；
+5. 写入新的版本记录。
+
+**不会动的文件**：`.env`（账号）、`config.json`（你的配置）、`sessions\`（登录会话）、`node\`、`browsers\`、`node_modules\`。所以更新后不用重新登录、不用重新填账号。
+
+其他用法：
+
+```bat
+更新.bat -Force          :: 强制重新同步一次（版本相同也执行）
+update.ps1 -Repo 用户名/仓库名   :: 指向你自己的 fork
+```
+
+**git clone 用户**：
+
+```bash
+git pull
+npm install      # 依赖有变化时
+npm run build
+```
+
+> 更新需要访问 GitHub；大陆网络环境可能需要先开代理，否则会在下载阶段报错退出（不影响现有文件，可稍后重试）。
+>
+> 更新器只同步代码，不覆盖你自己改过的 `config.json`。如果上游新增了配置项，脚本启动时会打印缺失项提示，按提示补进 `config.json` 即可。
+
+---
+
 ## 常见问题
 
 **Q：双击后一闪而过 / 报 `No accounts found in environment`**
@@ -176,6 +215,8 @@ npm run manual-login -- --email 你的邮箱@outlook.com
 ```
 Microsoft-Rewards-Windows\
 ├── 一键启动.bat              # Windows 一键启动入口
+├── 更新.bat                  # 一键更新（调用 update.ps1）
+├── update.ps1                # 更新器：拉最新源码 -> npm install -> 重新编译
 ├── config.example.json       # 配置模板
 ├── env.example               # 账号模板
 ├── package.json              # npm 依赖与脚本
@@ -208,7 +249,13 @@ git tag v4.x.y && git push --tags
 
 然后重新打包离线包（便携 Node + `browsers\` + `node_modules` + `dist`）并上传到对应 Release 即可。
 
-发版前建议自测：清空 `dist\` 与 `sessions\`，用一个测试账号完整跑一遍。
+**发版即生效**：用户端的 `更新.bat` 读取的是 `releases/latest` 的 tag，所以你只要发布新 Release，用户双击 `更新.bat` 就能拉到该 tag 的源码并自动重新编译——不需要重新下载 400 MB 离线包。因此更新 Release 时：
+
+1. 打 tag（如 `v4.4.0`）并发布 Release；
+2. 顺带上传新的离线包 asset（新用户首次下载用）；
+3. 用户端：老用户 `更新.bat` 增量更新，新用户下离线包。
+
+发版前建议自测：清空 `dist\` 与 `sessions\`，用一个测试账号完整跑一遍；再在旧版本目录里跑一次 `更新.bat`，确认能正常升到新 tag。
 
 ---
 
