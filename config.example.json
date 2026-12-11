@@ -1,78 +1,153 @@
 {
+    // ============================================================
+    // Microsoft Rewards Script 配置文件
+    // 说明：本文件支持 // 注释，改完保存后重新双击「一键启动.bat」即可生效，无需重新编译。
+    // 不想改的项保持默认即可；不确定含义时建议不要改动。
+    // ============================================================
+
+    // 会话（登录状态）保存目录，一般不用改
     "sessionPath": "sessions",
+
+    // 是否隐藏浏览器窗口。false=显示（更像真人，推荐）；true=后台静默运行
     "headless": false,
+
+    // 同时运行几个账号。只有 1 个账号就保持 1；多账号调大风险更高
     "clusters": 1,
+
+    // 运行模式：
+    //   "browser" = 真实浏览器逐张点卡片（默认，最稳，速度慢）
+    //   "api"     = 登录后用 HTTP 接口完成任务（快，但接口变动时容易失效）
     "rewardsMode": "browser",
+
+    // 出错时是否把诊断文件保存到 diagnostics 目录（排查问题时可临时打开）
     "errorDiagnostics": false,
+
+    // 是否自动开启「连续天数保护」
     "ensureStreakProtection": true,
+
+    // 是否自动领取已完成拼图卡（punchcard）的奖励
     "autoClaimPunchcardRewards": false,
+
+    // 微软弹出「检测到自动化」警告时是否继续。默认 false（遇到警告就停，更安全）
     "continueOnBotWarning": false,
+
+    // 是否跳过「不给积分」的任务
     "skipNonPointTasks": true,
+
+    // 账号之间的随机等待时间，单位可用 sec / min，例如 "1min"
     "accountDelay": {
         "min": "1min",
         "max": "3min"
     },
+
+    // 单个任务之间的随机等待时间（v5 新增），调大可降低风控风险
     "taskDelay": {
         "min": "15sec",
         "max": "30sec"
     },
+
+    // ============================================================
+    // 各类任务开关：true=执行，false=跳过
+    // ============================================================
     "workers": {
-        "doDailySet": true,
-        "doClaimBonusPoints": true,
-        "doMorePromotions": true,
-        "doPunchCards": true,
-        "doAppPromotions": true,
-        "doDesktopSearch": true,
-        "doMobileSearch": true,
-        "doBonusSearches": false,
-        "doDailyCheckIn": true,
-        "doReadToEarn": true,
-        "doActivateSearchPerk": true,
-        "doVisualSearch": true
+        "doDailySet": true, // 每日任务（Daily Set）
+        "doClaimBonusPoints": true, // 领取额外奖励积分
+        "doMorePromotions": true, // 更多活动（More activities）
+        "doPunchCards": true, // 拼图卡任务
+        "doAppPromotions": true, // 手机 App 端任务
+        "doDesktopSearch": true, // 电脑端搜索积分
+        "doMobileSearch": true, // 移动端搜索积分
+        "doBonusSearches": false, // 额度外额外搜索（收益低、风险高，建议保持 false）
+        "doDailyCheckIn": true, // 每日签到
+        "doReadToEarn": true, // 阅读文章赚积分
+        "doActivateSearchPerk": true, // 激活「搜索 N 倍」加成
+        "doVisualSearch": false // 图片视觉搜索连续任务
     },
+
+    // 活动类开关
     "activities": {
-        "urlReward": true,
-        "searchOnBing": true
+        "urlReward": true, // 点击链接得分类活动
+        "searchOnBing": true // Explore on Bing 搜索类活动
     },
+
+    // Explore on Bing 是否使用内置查询词（一般不用改）
     "searchOnBingLocalQueries": false,
+
+    // 单个网页操作的超时时间，网络慢时可调到 "60sec"
     "globalTimeout": "30sec",
+
+    // ============================================================
+    // 搜索相关设置
+    // ============================================================
     "searchSettings": {
+        // 单个 Explore on Bing 任务最多尝试几次
         "maxSearchOnBingAttempts": 3,
+        // 搜索结果页随机滚动（更像真人，默认关）
         "scrollRandomResults": false,
+        // 随机点开搜索结果（更像真人，默认关）
         "clickRandomResults": false,
+        // 搜索积分已满时是否仍继续搜索（默认关，建议保持）
         "runOnZeroPoints": false,
+        // 额外搜索的最大次数（doBonusSearches=false 时此项无效）
         "maxBonusSearches": 110,
+        // 电脑端与移动端搜索是否并行执行（单账号建议 true）
         "parallelSearching": true,
+        // 用 Bing 推荐词扩展话题（默认开）
         "clusterSearch": true,
+        // 按账号所在国家选择搜索语言（中文账号建议保持 true）
         "useAccountLocale": true,
+        // 搜索词来源，可多选：google / local / wikipedia / wikirandom / hackernews / reddit / rss.*
         "queryEngines": ["google", "local", "wikipedia", "rss.googleNews"],
+        // 每次点开搜索结果后停留时间
         "searchResultVisitTime": "10sec",
+        // 搜索之间的随机间隔，不建议低于 30 秒
         "searchDelay": {
             "min": "30sec",
             "max": "1min"
         },
+        // 阅读文章时的随机停留时间
         "readDelay": {
             "min": "30sec",
             "max": "1min"
         }
     },
+
+    // ============================================================
+    // 实验性功能：默认全部关闭，不熟悉请勿开启
+    // ============================================================
     "experimental": {
+        // 屏蔽图片/视频请求以省流量（可能导致个别页面加载异常）
         "blockMedia": false,
+        // 后台用接口完成 Edge 浏览任务
         "edgeBrowsing": false,
+        // 桌面搜索未确认完成时补发一次接口搜索
         "browserSearchApiReport": false
     },
+
+    // 是否输出详细调试日志（排查问题时再打开）
     "debugLogs": false,
+
+    // 控制台日志过滤：只关心错误/警告时可打开 enabled
     "consoleLogFilter": {
         "enabled": false,
-        "mode": "whitelist",
+        "mode": "whitelist", // whitelist=只显示匹配项；blacklist=隐藏匹配项
         "levels": ["error", "warn"],
         "keywords": ["starting account", "Fraud_UserWarning_BotScore_UX"],
         "regexPatterns": []
     },
+
+    // 代理设置：一般不用改；要挂代理请改 .env 里的 ACCOUNT_N_PROXY_URL
     "proxy": {
-        "queryEngine": true,
-        "ignoreCertificateErrors": false
+        "queryEngine": true, // 搜索词请求是否也走代理
+        "ignoreCertificateErrors": false // 仅在使用抓包代理时才需要开启
     },
+
+    // ============================================================
+    // 通知推送（默认全部关闭）
+    // Discord：把 enabled 改成 true 并填入 webhook 地址
+    // Telegram：填入机器人 token 和你的 chatId
+    // ntfy：填自建或 https://ntfy.sh 的地址与话题
+    // ============================================================
     "webhook": {
         "discord": {
             "enabled": false,
@@ -92,6 +167,7 @@
             "tags": ["bot", "notify"],
             "priority": 3
         },
+        // 推送内容的过滤规则（避免收到大量日志）
         "webhookLogFilter": {
             "enabled": false,
             "mode": "whitelist",

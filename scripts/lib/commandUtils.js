@@ -1,4 +1,5 @@
 import projectFiles from './projectFiles.cjs'
+import { parseJsonc } from './jsonc.cjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -58,7 +59,7 @@ export function loadConfig(projectRoot) {
 
     let data
     try {
-        data = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+        data = parseJsonc(fs.readFileSync(configPath, 'utf8'))
     } catch (error) {
         log('ERROR', `Failed to read config.json at ${configPath}: ${error.message}`)
         process.exit(1)

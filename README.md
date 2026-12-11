@@ -142,6 +142,10 @@ v5 新增 `config.json` 中的 `rewardsMode`，两种模式二选一：
 
 配置文件 `config.json`，改完重新双击启动即可。完整字段说明见 [`docs/usage.md`](docs/usage.md#settings-reference)。
 
+> **本仓库的 `config.json` 支持 `//` 注释**（JSONC）。随包附带的 `config.example.json` 已逐项写好中文注释，第一次使用直接照抄即可。
+> 注意：自动补字段（`ConfigSync --patch`）时会重写文件，注释会丢失，但会先生成 `config.json.bak` 备份；手动改完保存则不受影响。
+> 想要纯净 JSON 也没问题——注释会被安全忽略，不影响任何功能。
+
 | 配置项 | 默认 | 说明 |
 | --- | --- | --- |
 | `rewardsMode` | `"browser"` | `browser` 浏览器模式 / `api` 接口模式 |

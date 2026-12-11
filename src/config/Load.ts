@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { getProjectRoot, resolveProjectFile, loadEnvFile } from '../../scripts/lib/projectFiles.cjs'
 import { loadAccountSettings } from '../../scripts/lib/env.js'
+import { parseJsonc } from '../../scripts/lib/jsonc.cjs'
 
 import type { Account } from '../core/Account'
 import type { Config } from './Config'
@@ -40,7 +41,7 @@ export function loadConfig(): Config {
         }
         const config = fs.readFileSync(configPath, 'utf-8')
 
-        const unverifiedConfig = JSON.parse(config)
+        const unverifiedConfig = parseJsonc(config)
         ensureEnvLoaded()
         const configData = resolveConfigOverrides(unverifiedConfig)
 

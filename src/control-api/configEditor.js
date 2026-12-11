@@ -1,4 +1,5 @@
 import projectFiles from '../../scripts/lib/projectFiles.cjs'
+import { parseJsonc } from '../../scripts/lib/jsonc.cjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -111,7 +112,7 @@ export async function syncMissingDefaults(projectRoot, { expectedRevision } = {}
 export function readConfig(projectRoot) {
     const p = resolveConfigPath(projectRoot)
     try {
-        return { path: p, data: JSON.parse(fs.readFileSync(p, 'utf8')) }
+        return { path: p, data: parseJsonc(fs.readFileSync(p, 'utf8')) }
     } catch (error) {
         if (error.code === 'ENOENT') throw requestError('config.json not found', 'CONFIG_NOT_FOUND', 404)
         throw error

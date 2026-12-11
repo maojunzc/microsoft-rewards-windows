@@ -8,6 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { defaultConfig } from './Defaults'
 import { isPlainObject } from '../util/Utils'
+import { parseJsonc } from '../../scripts/lib/jsonc.cjs'
 
 export { getProjectRoot, writeJsonAtomic as writeConfigAtomic } from '../../scripts/lib/projectFiles.cjs'
 
@@ -24,7 +25,7 @@ export function resolveConfigPath(projectRoot: string = getProjectRoot()): strin
 }
 
 export function readJson(filePath: string): unknown {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    return parseJsonc(fs.readFileSync(filePath, 'utf8'))
 }
 
 export function diffKeyPaths(config: unknown, defaults: unknown = defaultConfig, prefix = ''): string[] {
