@@ -1,8 +1,15 @@
 # Microsoft Rewards Windows 一键挂机版（v5）
 
+![Version](https://img.shields.io/github/v/release/maojunzc/microsoft-rewards-windows?label=Release)
+![Upstream](https://img.shields.io/badge/upstream-v5.0.0-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
+![License](https://img.shields.io/badge/license-GPL--3.0-blue)
+
 > **本项目是 [TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script) v5.0.0 的 Windows 定制分发版**，在原项目基础上补充了中文说明、Windows 一键启动脚本和自带运行环境的离线包。脚本本体、自动化逻辑与配置项均来自上游，版权归原作者所有，遵循 GPL-3.0-or-later。
 >
 > 仓库定位：**面向 Windows 本地小白的"下载即用"版本**，同时保留完整源码，方便自行修改与后续维护。
+>
+> 只想最快跑起来：下载 [最新 Release](../../releases/latest) 的离线包 → 解压 → 填 `.env` → 双击 `一键启动.bat`。全程不需要安装 Node、不需要敲命令。
 
 ---
 
@@ -58,6 +65,10 @@
 4. 双击 `一键启动.bat`。
 
 首次运行会弹出一个 Chromium 浏览器窗口，日志同时打印在命令行窗口里。跑完所有任务后窗口会停在 `[done] exit code 0`，按任意键关闭。
+
+> 运行过程中需要联网访问微软站点（Rewards / Bing / 登录页）；若被安全软件拦截，请把整个文件夹加入白名单。
+>
+> 解压路径建议不要放在 OneDrive 同步目录里，避免同步进程锁定浏览器缓存文件。
 
 离线包内容：
 
@@ -180,7 +191,12 @@ CONFIG_TASK_DELAY_MAX=30sec
 
 ## 常用命令
 
-在该目录打开命令行（离线包同样适用，把 `npm run` 换成 `node\node.exe ...` 亦可，或直接用系统 Node）：
+在该目录打开命令行。**离线包用户**：命令里的 `npm` 要换成 `node\npm.cmd`（因为包里自带 Node，没装系统 Node），例如：
+
+```bat
+node\npm.cmd run manual-login -- 你的邮箱@outlook.com --platform both
+node\npm.cmd run clear-sessions -- list
+```
 
 | 命令 | 作用 |
 | --- | --- |
@@ -278,6 +294,23 @@ npm run manual-login -- 你的邮箱@outlook.com --platform both
 **Q：修改配置后需要重新编译吗？**
 不需要。`config.json`、`.env` 都是运行时读取，改完重新双击启动即可。只有改了 `src\` 下的源码才需要重新 `npm run build`。
 
+**Q：多个账号怎么配？**
+`.env` 里复制一段改成 `ACCOUNT_2_EMAIL=...`、`ACCOUNT_3_EMAIL=...`（序号可跳号），每个账号一组。然后 `config.json` 里 `clusters` 是并发数：保持 `1` 表示一个个跑（更安全），调到 `2` 就是两个账号同时跑。
+
+**Q：怎么看跑到哪一步 / 到底赚了多少分？**
+命令窗口里的实时日志就是全部输出，最后会打印一行 `RUN-END ... pointsGained=xx` 汇总。想事后留存可以：
+- 打开 `config.json` 的 `debugLogs` 看更详细的过程日志；
+- 或配置 `webhook`（Discord / Telegram / ntfy）把结果推到手机。
+
+**Q：怎么中途停止？**
+直接关掉命令行窗口或按 `Ctrl+C`。脚本没有后台进程，关了就是停止。如果残留了脚本专用的 Chromium 进程，执行 `node\npm.cmd run kill-chrome-win` 清理。
+
+**Q：命令提示"`npm` 不是内部或外部命令"**
+说明你用的是离线包（没装系统 Node），把命令里的 `npm` 换成 `node\npm.cmd` 即可，例如 `node\npm.cmd run manual-login -- 邮箱 --platform both`。
+
+**Q：第一次运行特别慢，是不是卡住了？**
+正常。搜索任务之间有 30 秒~1 分钟的随机间隔，一个账号完整跑完通常需要 10~30 分钟。只要日志还在滚动输出就不是卡住；标题/日志长时间不动才需要按上面的 IPv6 排查。
+
 **Q：安全吗？会不会读取我的其他数据？**
 脚本使用独立的 Chromium 实例与独立配置目录，只访问 Microsoft Rewards / Bing 相关域名，会话与配置都保存在本目录内。但请注意：**这是第三方脚本，请自行审查源码后再使用**，不要把账号交给任何你不信任的构建产物。
 
@@ -306,10 +339,23 @@ Microsoft-Rewards-Windows\
 │   ├── session\              # 会话存储
 │   ├── network\ logging\ util\ core\ data\ constants\
 │   └── crontab.template
-├── scripts\                  # 构建、API、Docker、Nix 辅助脚本
+├── scripts\                  # 构建、登录/会话 CLI、Docker/Nix 辅助脚本
 ├── LICENSE                   # GPL-3.0
 └── README.upstream.md        # 上游英文 README
 ```
+
+运行时才会生成的文件（不用提交、删掉会自动重建）：
+
+| 文件/目录 | 说明 |
+| --- | --- |
+| `.env` | 你的账号，**删了要重新填** |
+| `config.json` | 你的配置，删了会从 `config.example.json` 重建 |
+| `config.json.bak` | 自动补字段时生成的备份 |
+| `sessions\` | 登录会话数据库，删了需要重新登录 |
+| `dist\` | 编译产物，删了启动器会重新编译 |
+| `browsers\` | 脚本专用 Chromium（源码方式下载时生成） |
+| `diagnostics\` | 开启 `errorDiagnostics` 后保存的排错文件 |
+| `update-state.json` | 更新器记录的当前版本号 |
 
 ---
 
@@ -320,13 +366,28 @@ Microsoft-Rewards-Windows\
 ```bash
 git remote add upstream https://github.com/TheNetsky/Microsoft-Rewards-Script.git
 git fetch upstream
-git merge upstream/v5        # 冲突主要出现在 README.md 与 一键启动.bat
+git merge upstream/v5
 npm ci
 npm run install:browser
 npm run build                # 验证能编译
 npm start                    # 用测试账号跑通
 git tag v5.x.y && git push --tags
 ```
+
+> **本仓库对上游的分叉点**（每次合并后需确认这些仍然存在，否则会丢功能）：
+>
+> | 文件 | 改动 |
+> | --- | --- |
+> | `scripts/lib/jsonc.cjs` `.d.cts` | 新增，JSONC 解析器（config.json 注释支持） |
+> | `src/config/Load.ts` | 用 `parseJsonc` 读取 config.json |
+> | `src/config/ConfigSync.ts` | `readJson` 改用 `parseJsonc` |
+> | `src/control-api/configEditor.js` | 读取配置改用 `parseJsonc` |
+> | `scripts/lib/commandUtils.js` | 同上（manual-login / clear-sessions 用到） |
+> | `config.example.json` `env.example` | 中文注释版模板 |
+> | `README.md` | 本文件，与上游 README 不兼容，保留原名；上游文档在 `README.upstream.md` |
+> | `一键启动.bat` `更新.bat` `网络诊断.bat` | 本仓库独有，注意不要被上游文件覆盖 |
+>
+> 合并冲突时保留本仓库版本，再对照上游确认新增配置项已同步到 `config.example.json`。
 
 然后重新打包离线包（便携 Node + `browsers\` + `node_modules` + `dist`）并上传到对应 Release：
 
