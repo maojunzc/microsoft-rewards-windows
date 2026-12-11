@@ -1,6 +1,7 @@
 @echo off
 setlocal enableextensions
 cd /d "%~dp0"
+chcp 65001 >nul
 
 set "NODE=%~dp0node\node.exe"
 if not exist "%NODE%" set "NODE=node.exe"
@@ -90,10 +91,14 @@ if exist "%~dp0dist\config\ConfigSync.js" (
 
 echo [run] starting Microsoft Rewards Script ...
 echo.
-"%NODE%" "%~dp0dist\index.js" %*
+if not exist "%~dp0logs" mkdir "%~dp0logs"
+"%NODE%" "%~dp0scripts\win\run.mjs" %*
 set "RC=%ERRORLEVEL%"
+if "%RC%"=="0" (
+    timeout /t 3 /nobreak >nul
+    exit /b 0
+)
 echo.
-echo [done] exit code %RC%
-echo [tip] edit .env / config.json to change behaviour, then run this launcher again (no rebuild needed).
-pause
+echo [warn] run did not fully complete - window stays open so you can read the summary.
+pause >nul
 exit /b %RC%
