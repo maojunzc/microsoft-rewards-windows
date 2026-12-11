@@ -74,6 +74,15 @@ if errorlevel 1 (
     )
 )
 
+rem dist 版本自检：旧版 dist 不识别 config.json 里的 // 注释，检测到就强制重编译
+if exist "%~dp0dist\config\Load.js" (
+    findstr /c:"parseJsonc" "%~dp0dist\config\Load.js" >nul 2>&1
+    if errorlevel 1 (
+        echo [setup] old dist detected, recompiling ...
+        rmdir /s /q "%~dp0dist"
+    )
+)
+
 if not exist "%~dp0dist\index.js" (
     echo [setup] compiling TypeScript ...
     "%NODE%" "%~dp0node_modules\typescript\bin\tsc" -p "%~dp0tsconfig.json"

@@ -413,6 +413,12 @@ npm run manual-login -- 你的邮箱@outlook.com --platform both
 **Q：填了密码却提示 `That password is incorrect`？**
 先别怀疑密码本身。常见三种原因：① 填的是 QQ/163 邮箱密码，不是微软账号密码；② 账号是"无密码账号"，微软不接受任何密码；③ 账号开了验证器两步验证。处理办法见 [登录方式说明](#登录方式密码--验证器--手动登录)：改用 `TOTP_SECRET`，或用手动登录兜底。
 
+**Q：报错 `Expected property name or '}' in JSON at position 6 (line 2 column 5)`？**
+这是 `config.json` 解析失败，绝大多数是**脚本版本比配置旧**：旧版脚本不认识配置文件里的 `//` 注释。处理顺序：
+1. 删除解压目录里的 `dist` 文件夹，重新双击 `一键启动.bat`（启动器会自动重编译，新版启动器已能自动识别并处理这种情况）；
+2. 仍失败就重新下载最新离线包，解压到**新文件夹**，再把旧的 `.env` 和 `sessions\` 拷过去；
+3. 应急办法：把 `config.json` 里的 `//` 注释行删掉也能跑。
+
 **Q：多个账号怎么配？**
 `.env` 里复制一段改成 `ACCOUNT_2_EMAIL=...`、`ACCOUNT_3_EMAIL=...`（序号可跳号），每个账号一组。然后 `config.json` 里 `clusters` 是并发数：保持 `1` 表示一个个跑（更安全），调到 `2` 就是两个账号同时跑。
 

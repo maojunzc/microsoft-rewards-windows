@@ -144,6 +144,14 @@ function printSummary({ parsed, logPath, startedAt }) {
         console.log('  完整内容见上方日志或 logs 目录下的运行日志文件')
     }
 
+    const jsonIssue = parsed.errors.some(error => /Expected property name|Unexpected token|JSON at position/.test(error))
+    if (jsonIssue) {
+        console.log('')
+        console.log('  诊断    ：读取 config.json 失败，通常是 JSON 语法错误，或 dist 版本过旧不识别 // 注释')
+        console.log('  处理    ：先删除本目录下的 dist 文件夹再重新双击启动（会自动重编译）；')
+        console.log('             若仍失败，请重新下载最新离线包，或把 config.json 里的 // 注释删掉')
+    }
+
     console.log('')
     const shownLog = path.relative(root, logPath)
     console.log(`  本次日志：${shownLog.startsWith('..') ? logPath : shownLog}`)
