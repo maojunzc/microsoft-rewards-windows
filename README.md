@@ -16,6 +16,7 @@
 - [两种运行模式](#两种运行模式)
 - [常用配置](#常用配置)
 - [常用命令](#常用命令)
+- [更新到最新版本](#更新到最新版本)
 - [常见问题](#常见问题)
 - [目录结构](#目录结构)
 - [维护与升级](#维护与升级)
@@ -41,6 +42,7 @@
 | 内容 | 说明 |
 | --- | --- |
 | `一键启动.bat` | 双击即跑。自动检查 Node、配置、依赖、浏览器、编译产物，缺什么补什么 |
+| `更新.bat` | 一键同步本仓库最新代码并自动重新编译，只下几 MB 源码，不动账号与会话 |
 | Release 离线包 | 内置 Node 运行时 + 已编译产物 + patched Chromium，解压填账号即可运行，**不需要安装任何东西** |
 | 中文 README | 使用步骤、配置说明、常见问题 |
 | `README.upstream.md` `docs/` | 上游英文原版文档与详细说明（完整配置项在 `docs/usage.md`） |
@@ -61,6 +63,8 @@
 ```
 Microsoft-Rewards-Script-Portable\
 ├── 一键启动.bat          ← 双击这个
+├── 更新.bat              ← 同步最新代码并重新编译
+├── update.ps1            ← 更新器实际逻辑
 ├── .env                  ← 你要填的账号信息
 ├── config.json           ← 行为配置（默认值已可用）
 ├── node\                 ← 便携 Node 运行时，不依赖系统环境
@@ -186,6 +190,42 @@ Control API 的接口与鉴权说明见 [`docs/control-api.md`](docs/control-api
 
 ---
 
+## 更新到最新版本
+
+**离线包 / ZIP 解压用户（推荐）**：双击 `更新.bat`。
+
+更新器会：
+
+1. 查询本仓库最新的 Release 标签（无 Release 时回退到 `main` 最新提交）；
+2. 与本地 `update-state.json` 记录比对，版本相同则直接退出，不重复下载；
+3. 只下载几 MB 的源码包，覆盖 `src\`、`scripts\`、`docs\`、`package.json` 等代码文件；
+4. 自动执行 `npm ci`、清空重编 `dist\`，并运行 `ConfigSync --patch` 为 `config.json` 补齐新增字段（带 `.bak` 备份）；
+5. 写入新的版本记录。
+
+**不会动的文件**：`.env`（账号）、`config.json`（你的配置）、`sessions\`（登录会话）、`node\`、`browsers\`、`node_modules\`。所以更新后不用重新登录、不用重新填账号。
+
+其他用法：
+
+```bat
+更新.bat -Force                    :: 强制重新同步一次（版本相同也执行）
+powershell -File update.ps1 -Repo 用户名/仓库名   :: 指向自己的 fork
+```
+
+**git clone 用户**：
+
+```bash
+git pull
+npm ci
+npm run build
+node dist/config/ConfigSync.js sync --patch
+```
+
+> 更新需要访问 GitHub；部分网络环境可能需要先开代理，否则会在下载阶段报错退出（不影响现有文件，可稍后重试）。
+>
+> 更新器只同步代码，不覆盖你自己改过的 `config.json`，只会补上缺失的新字段。
+
+---
+
 ## 常见问题
 
 **Q：双击后一闪而过 / 报 `No accounts found in environment`**
@@ -228,6 +268,7 @@ npm run manual-login -- 你的邮箱@outlook.com --platform both
 ```
 Microsoft-Rewards-Windows\
 ├── 一键启动.bat              # Windows 一键启动入口
+├── 更新.bat / update.ps1     # 一键同步最新代码并重编译
 ├── config.example.json       # 配置模板
 ├── env.example               # 账号模板
 ├── package.json              # npm 依赖与脚本
