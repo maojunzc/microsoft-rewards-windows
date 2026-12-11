@@ -110,6 +110,14 @@ try {
     & $node (Join-Path $root 'scripts\main\copyAssets.js')
     if ($LASTEXITCODE -ne 0) { throw '资源文件拷贝失败' }
 
+    # 6.5 版本自检：确保编译产物能解析带注释的 config.json，避免把代码降级成旧版
+    $loadJs = Join-Path $root 'dist\config\Load.js'
+    if (Test-Path -LiteralPath $loadJs) {
+        if (-not (Select-String -Path $loadJs -Pattern 'parseJsonc' -Quiet)) {
+            throw '更新源版本过旧（不支持 config.json 注释），已中止更新。请重新下载最新离线包'
+        }
+    }
+
     $configSync = Join-Path $root 'dist\config\ConfigSync.js'
     if (Test-Path -LiteralPath $configSync) {
         Step '补齐 config.json 新增字段 ...'
