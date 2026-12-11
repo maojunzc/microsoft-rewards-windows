@@ -43,6 +43,7 @@
 | --- | --- |
 | `一键启动.bat` | 双击即跑。自动检查 Node、配置、依赖、浏览器、编译产物，缺什么补什么 |
 | `更新.bat` | 一键同步本仓库最新代码并自动重新编译，只下几 MB 源码，不动账号与会话 |
+| `网络诊断.bat` | 排查 `rewards.bing.com` 连不上/白屏：检测"IPv6 半通"，可一键改为优先 IPv4（可还原） |
 | Release 离线包 | 内置 Node 运行时 + 已编译产物 + patched Chromium，解压填账号即可运行，**不需要安装任何东西** |
 | 中文 README | 使用步骤、配置说明、常见问题 |
 | `README.upstream.md` `docs/` | 上游英文原版文档与详细说明（完整配置项在 `docs/usage.md`） |
@@ -64,7 +65,9 @@
 Microsoft-Rewards-Script-Portable\
 ├── 一键启动.bat          ← 双击这个
 ├── 更新.bat              ← 同步最新代码并重新编译
+├── 网络诊断.bat          ← IPv6 / 网络问题排查
 ├── update.ps1            ← 更新器实际逻辑
+├── network-check.ps1     ← 网络诊断实际逻辑
 ├── .env                  ← 你要填的账号信息
 ├── config.json           ← 行为配置（默认值已可用）
 ├── node\                 ← 便携 Node 运行时，不依赖系统环境
@@ -246,6 +249,19 @@ npm run manual-login -- 你的邮箱@outlook.com --platform both
 **Q：`rewardsMode` 选 `browser` 还是 `api`？**
 先试 `browser`（更稳）。`api` 速度快，但如果某天任务没到账，切回 `browser` 通常能解决。
 
+**Q：打开 `rewards.bing.com` 卡住 / 白屏 / 一直超时（IPv6 问题）**
+典型症状：DNS 解析正常，浏览器也能起来，但访问 `https://rewards.bing.com/earn` 一直转圈直到 `globalTimeout`。
+原因多半是"IPv6 半通"——本机拿到了 IPv6 地址，但到微软的 IPv6 路径被阻断，Chromium 会先尝试 IPv6 并等待超时。
+
+双击 `网络诊断.bat`，它会：
+1. 检查本机是否有全局 IPv6 地址与默认路由；
+2. 分别测试 `rewards.bing.com` / `login.live.com` 的 IPv6 与 IPv4 的 443 连通性；
+3. 判定为"IPv6 半通"时，询问是否把 Windows 改为**优先 IPv4**（注册表 `DisabledComponents = 0x20`，保留 IPv6，需管理员权限并重启）。
+
+还原默认设置：`网络诊断.bat -Revert`（或 `powershell -File network-check.ps1 -Revert`）。
+
+不便改系统的替代方案：在 `.env` 里配 `ACCOUNT_N_PROXY_URL` 走代理（流量全部走 IPv4），比改注册表更彻底。
+
 **Q：Windows 提示"已保护你的电脑"（SmartScreen）**
 未签名的批处理脚本常见提示，点「更多信息」→「仍要运行」。
 
@@ -269,6 +285,7 @@ npm run manual-login -- 你的邮箱@outlook.com --platform both
 Microsoft-Rewards-Windows\
 ├── 一键启动.bat              # Windows 一键启动入口
 ├── 更新.bat / update.ps1     # 一键同步最新代码并重编译
+├── 网络诊断.bat / network-check.ps1  # IPv6 半通诊断与修复
 ├── config.example.json       # 配置模板
 ├── env.example               # 账号模板
 ├── package.json              # npm 依赖与脚本

@@ -72,6 +72,7 @@ try {
         'config.example.json', 'env.example',
         'README.md', 'README.upstream.md', 'LICENSE',
         '一键启动.bat', '更新.bat', 'update.ps1',
+        '网络诊断.bat', 'network-check.ps1',
         '.prettierrc', '.prettierignore', 'eslint.config.mjs', '.gitignore', '.gitattributes'
     )
 
