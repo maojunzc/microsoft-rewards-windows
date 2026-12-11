@@ -1,0 +1,20 @@
+sessions/
+dist/
+.dev/
+node_modules/
+/config.json
+/.vscode
+/diagnostics
+note
+.DS_Store
+.playwright-chromium-installed
+.stfolder/
+.env
+
+# portable bundle artifacts (never commit these)
+node/
+browsers/
+*.zip
+*.7z
+release/
+config.json.bak
