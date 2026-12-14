@@ -65,29 +65,27 @@ try {
     $srcDir = Get-ChildItem -LiteralPath $tmp -Directory | Where-Object { $_.Name -like 'microsoft-rewards-windows-*' } | Select-Object -First 1
     if (-not $srcDir) { throw '压缩包结构异常：找不到源码目录' }
 
-    # 4. 覆盖代码文件；保留 .env / config.json / sessions / node / browsers / node_modules
-    $items = @(
-        'src', 'scripts', 'docs',
-        'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.control-api.json',
-        'config.example.json', 'env.example',
-        'README.md', 'README.upstream.md', 'LICENSE',
-        '一键启动.bat', '更新.bat', 'update.ps1',
-        '网络诊断.bat', 'network-check.ps1',
-        '设置定时任务.bat', '取消定时任务.bat', 'schedule.ps1', 'scheduler.vbs',
-        '.prettierrc', '.prettierignore', 'eslint.config.mjs', '.gitignore', '.gitattributes'
-    )
+    # 4. 覆盖代码文件；自动同步源码包根目录下的全部文件，新增脚本无需改清单
+    #    保留用户数据与运行时：.env / config.json / sessions / logs / node / browsers / node_modules / dist
+    $keep = @('.env', 'config.json', 'config.json.bak', 'sessions', 'logs', 'node', 'browsers', 'node_modules', 'dist', 'update-state.json', '.git')
 
-    foreach ($item in $items) {
-        $from = Join-Path $srcDir.FullName $item
+    $topFiles = Get-ChildItem -LiteralPath $srcDir.FullName -File -Force | Where-Object { $keep -notcontains $_.Name }
+    foreach ($f in $topFiles) {
+        Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $root $f.Name) -Force
+        Step "已更新 $($f.Name)"
+    }
+
+    $syncDirs = @('src', 'scripts', 'docs')
+    foreach ($dirName in $syncDirs) {
+        $from = Join-Path $srcDir.FullName $dirName
         if (-not (Test-Path -LiteralPath $from)) { continue }
-        $to = Join-Path $root $item
-        if (Test-Path -LiteralPath $from -PathType Container) {
-            robocopy $from $to /E /NFL /NDL /NJH /NJS /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) { throw "复制目录失败：$item" }
-        } else {
-            Copy-Item -LiteralPath $from -Destination $to -Force
-        }
-        Step "已更新 $item"
+        robocopy $from (Join-Path $root $dirName) /E /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "复制目录失败：$dirName" }
+        Step "已更新 $dirName\"
+    }
+
+    if (-not (Test-Path -LiteralPath (Join-Path $root '一键启动.bat'))) {
+        throw '更新后找不到 一键启动.bat，源码包结构异常'
     }
 
     # 5. 解析运行时（便携 Node 优先，其次系统 Node）
