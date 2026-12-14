@@ -73,6 +73,7 @@ try {
         'README.md', 'README.upstream.md', 'LICENSE',
         '一键启动.bat', '更新.bat', 'update.ps1',
         '网络诊断.bat', 'network-check.ps1',
+        '设置定时任务.bat', '取消定时任务.bat', 'schedule.ps1', 'scheduler.vbs',
         '.prettierrc', '.prettierignore', 'eslint.config.mjs', '.gitignore', '.gitattributes'
     )
 
