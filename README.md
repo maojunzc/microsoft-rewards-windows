@@ -83,8 +83,12 @@ Microsoft-Rewards-Script-Portable\
 ├── 一键启动.bat          ← 双击这个
 ├── 更新.bat              ← 同步最新代码并重新编译
 ├── 网络诊断.bat          ← IPv6 / 网络问题排查
+├── 设置定时任务.bat      ← 设置每天自动运行（见「每天定时自动运行」）
+├── 取消定时任务.bat      ← 取消定时运行
 ├── update.ps1            ← 更新器实际逻辑
 ├── network-check.ps1     ← 网络诊断实际逻辑
+├── schedule.ps1          ← 计划任务注册逻辑
+├── scheduler.vbs         ← 计划任务隐藏窗口入口
 ├── .env                  ← 你要填的账号信息
 ├── config.json           ← 行为配置（默认值已可用）
 ├── node\                 ← 便携 Node 运行时，不依赖系统环境
@@ -376,7 +380,7 @@ Control API 的接口与鉴权说明见 [`docs/control-api.md`](docs/control-api
 
 1. 查询本仓库最新的 Release 标签（无 Release 时回退到 `main` 最新提交）；
 2. 与本地 `update-state.json` 记录比对，版本相同则直接退出，不重复下载；
-3. 只下载几 MB 的源码包，覆盖 `src\`、`scripts\`、`docs\`、`package.json` 等代码文件；
+3. 只下载几 MB 的源码包，**自动同步源码包根目录下的全部文件**（脚本、bat、ps1、文档等，只排除下面的用户数据与运行时），所以新增脚本也会一并补齐；`src\`、`scripts\`、`docs\` 整目录同步；
 4. 自动执行 `npm ci`、清空重编 `dist\`，并运行 `ConfigSync --patch` 为 `config.json` 补齐新增字段（带 `.bak` 备份）；
 5. 写入新的版本记录。
 
@@ -444,7 +448,7 @@ npm run manual-login -- 你的邮箱@outlook.com --platform both
 多数是会话过期或微软风控。删掉 `sessions\` 后重新 `manual-login`，并适当加大 `accountDelay`。
 
 **Q：想定时每天自动跑**
-用 Windows「任务计划程序」新建基本任务，操作选「启动程序」，程序填 `一键启动.bat` 的完整路径，起始位置填该 bat 所在目录。
+不用自己建计划任务，直接双击 `设置定时任务.bat` 输入时间即可，详见 [每天定时自动运行](#每天定时自动运行)。需要保持 Windows 登录状态（锁屏可以）。
 
 **Q：修改配置后需要重新编译吗？**
 不需要。`config.json`、`.env` 都是运行时读取，改完重新双击启动即可。只有改了 `src\` 下的源码才需要重新 `npm run build`。
@@ -488,6 +492,8 @@ Microsoft-Rewards-Windows\
 ├── 一键启动.bat              # Windows 一键启动入口
 ├── 更新.bat / update.ps1     # 一键同步最新代码并重编译
 ├── 网络诊断.bat / network-check.ps1  # IPv6 半通诊断与修复
+├── 设置定时任务.bat / 取消定时任务.bat  # 注册、取消每日计划任务
+├── schedule.ps1 / scheduler.vbs      # 计划任务注册逻辑、隐藏窗口入口
 ├── config.example.json       # 配置模板
 ├── env.example               # 账号模板
 ├── package.json              # npm 依赖与脚本
